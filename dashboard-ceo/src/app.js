@@ -314,15 +314,18 @@
 
   dash.draw('c-sales', (el) => {
     const all = chartState(el, 'jualan_sales'); if (!all) return;
-    const rows = all.filter((r) => r.sales !== 'TEAM').sort((a, b) => (b.jualan || 0) - (a.jualan || 0));
-    BIE.hbars(el, {rows, label: 'sales', value: 'jualan', color: dash.colors[0], aria: 'Jualan 2026 setiap sales',
+    const people = all.filter((r) => r.sales !== 'TEAM');
+    const hue = new Map(people.map((r, i) => [r.sales, dash.colors[i % dash.colors.length]]));
+    const rows = people.slice().sort((a, b) => (b.jualan || 0) - (a.jualan || 0));
+    BIE.hbars(el, {rows, label: 'sales', value: 'jualan', colorOf: (r) => hue.get(r.sales), aria: 'Jualan 2026 setiap sales',
       valText: (r) => shortRm(r.jualan || 0) + ' · ' + (r.signed == null ? '—' : r.signed) + ' signed',
       tipLines: (r) => [[r.sales, null], ['Jualan', BIE.fmt('rmfull', r.jualan)], ['Signed', BIE.fmt('int', r.signed)], ['Purata sebuah', BIE.fmt('rmfull', r.purata)], ['Capai KPI', BIE.fmt('pct0', r.capai_pct)]]});
   });
 
   dash.draw('c-status-projek', (el) => {
     const rows = chartState(el, 'c_status_projek'); if (!rows) return;
-    BIE.hbars(el, {rows, label: 'status', value: 'bil', color: dash.colors[0], aria: 'Bilangan projek ikut status',
+    const SO = ['BELUM MULA', 'ON PROGRESS', 'SERAH KUNCI', 'CANCELLED'];
+    BIE.hbars(el, {rows, label: 'status', value: 'bil', colorOf: (r) => dash.colors[SO.indexOf(r.status) >= 0 ? [4, 0, 2, 3][SO.indexOf(r.status)] : 5], aria: 'Bilangan projek ikut status',
       valText: (r) => String(r.bil), tipLines: (r) => [[r.status, null], ['Projek', String(r.bil)]]});
   });
 
@@ -356,7 +359,7 @@
       const row = document.createElement('div'); row.className = 'fn-row';
       const l = document.createElement('span'); l.className = 'fn-l'; l.textContent = lb;
       const track = document.createElement('span'); track.className = 'fn-track';
-      const bar = document.createElement('span'); bar.className = 'fn-bar'; bar.style.width = Math.max(0.6, ((v || 0) / max) * 100) + '%'; bar.style.background = dash.colors[0];
+      const bar = document.createElement('span'); bar.className = 'fn-bar'; bar.style.width = Math.max(0.6, ((v || 0) / max) * 100) + '%'; bar.style.background = dash.colors[st.findIndex((x) => x[1] === f)];
       track.appendChild(bar);
       const n = document.createElement('span'); n.className = 'fn-n';
       n.textContent = v == null ? '—' : d3.format(',')(v) + (prev ? '  (' + d3.format('.1f')((v / prev) * 100) + '%)' : '');
@@ -367,6 +370,11 @@
 
   // Warna petak legenda ikut warna siri.
   document.querySelectorAll('.bie [data-sw]').forEach((i) => { i.style.background = dash.colors[+i.dataset.sw]; });
+  // Warna aksen setiap bahagian dan kad.
+  document.querySelectorAll('.bie [data-accent]').forEach((e) => {
+    e.style.setProperty('--acc', dash.colors[+e.dataset.accent]);
+    if (e.dataset.accent2) e.style.setProperty('--acc2', dash.colors[+e.dataset.accent2]);
+  });
 
   // Pautan seksyen.
   document.querySelectorAll('.bie-nav a').forEach((a) => a.addEventListener('click', () => dash.setLink(a.getAttribute('href').slice(1))));

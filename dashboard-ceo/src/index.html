@@ -68,48 +68,79 @@
   .bie details dl { display: grid; grid-template-columns: minmax(8em, 14em) 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-caption); line-height: 1.5; }
   .bie details dt { font-weight: var(--cds-font-weight-medium); }
   .bie details dd { margin: 0; color: var(--color-fg-muted); }
+  /* Warna */
+  .bie .card { box-shadow: 0 1px 2px color-mix(in srgb, var(--color-fg) 6%, transparent), 0 4px 14px color-mix(in srgb, var(--color-fg) 5%, transparent); border-top: 4px solid var(--acc, var(--color-border-line)); }
+  .bie .kpis .card { background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 14%, var(--color-panel)) 0%, var(--color-panel) 70%); }
+  .bie .kpi-l { display: flex; align-items: center; gap: 8px; }
+  .bie .ico { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; font-size: 15px; background: color-mix(in srgb, var(--acc) 20%, var(--color-panel)); }
+  .bie .hero { color: #fff; border-radius: calc(var(--cds-radius) * 2); padding: var(--cds-pad-xl, 24px) var(--cds-pad-lg); background: linear-gradient(120deg, var(--acc) 0%, var(--acc2) 100%); box-shadow: 0 8px 24px color-mix(in srgb, var(--acc) 30%, transparent); }
+  .bie .hero .lede b, .bie .hero .lede span { color: #fff; }
+  .bie .hero .lede b { background: rgb(255 255 255 / .18); border-radius: 4px; padding: 0 4px; }
+  .bie .hero .eyebrow { font-size: var(--cds-font-size-caption); letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin-bottom: 6px; }
+  .bie .hero .bie-nav { margin-top: var(--cds-gap-md); }
+  .bie .hero .bie-nav a { color: #fff; border: 1px solid rgb(255 255 255 / .45); background: rgb(255 255 255 / .12); border-radius: 999px; padding: 3px 12px; }
+  .bie .hero .bie-nav a:hover { background: rgb(255 255 255 / .28); }
+  .bie h2 { display: flex; align-items: center; gap: 10px; }
+  .bie h2::before { content: ""; width: 6px; height: 1.1em; border-radius: 3px; background: var(--acc); }
+  .bie h2 .ico { width: 32px; height: 32px; }
+  .bie .lampu { padding: 2px 10px; border-radius: 999px; }
+  .bie .lampu.is-ok { background: color-mix(in srgb, var(--color-ok) 16%, transparent); color: var(--color-ok); }
+  .bie .lampu.is-warn { background: color-mix(in srgb, var(--color-warn) 18%, transparent); color: var(--color-warn); }
+  .bie .lampu.is-bad { background: color-mix(in srgb, var(--color-bad) 16%, transparent); color: var(--color-bad); }
+  .bie .dept { row-gap: 10px; }
+  .bie ol.tahu { list-style: none; padding: 0; counter-reset: t; }
+  .bie ol.tahu li { counter-increment: t; position: relative; padding: 10px 12px 10px 46px; border-radius: var(--cds-radius); background: color-mix(in srgb, var(--color-bad) 8%, var(--color-panel)); border-left: 4px solid var(--color-bad); }
+  .bie ol.tahu li:nth-child(2) { background: color-mix(in srgb, var(--color-warn) 9%, var(--color-panel)); border-left-color: var(--color-warn); }
+  .bie ol.tahu li::before { content: counter(t); position: absolute; left: 12px; top: 10px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: var(--cds-font-weight-medium); color: #fff; background: var(--color-bad); }
+  .bie ol.tahu li:nth-child(2)::before { background: var(--color-warn); }
+  .bie thead th { background: color-mix(in srgb, var(--acc, var(--color-fg)) 10%, var(--color-panel)); color: var(--color-fg); }
+  .bie tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--acc, var(--color-fg)) 4%, transparent); }
+  .bie tbody tr:hover td { background: color-mix(in srgb, var(--acc, var(--color-fg)) 10%, transparent); }
+  .bie .lapuk { background: color-mix(in srgb, var(--color-warn) 14%, transparent); }
+  .bie details { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
   @media print { .bie-nav { display: none; } .bie .card { break-inside: avoid; } }
 </style>
 
 <div class="bie">
-  <header>
-    <h1>Dashboard CEO · Bina Impian Empire</h1>
+  <header class="hero" data-accent="0" data-accent2="2">
+    <div class="eyebrow">Bina Impian Empire · Laporan semua department</div>
+    <h1>Dashboard CEO</h1>
     <p class="lede" id="ringkasan-ayat">Jualan 2026 setakat <span data-draw="v" class="dash-skeleton" data-source="c_ytd" data-field="bulan_akhir" data-row="0">—</span> ialah <b data-draw="v" class="dash-skeleton" data-source="c_ytd" data-field="jualan_ytd" data-row="0" data-fmt="rm">—</b>, iaitu <b data-draw="v" class="dash-skeleton" data-source="c_ytd" data-field="capai_tahun_pct" data-row="0" data-fmt="pct">—</b> daripada target setahun RM16 juta. Kutipan daripada klien <b data-draw="v" class="dash-skeleton" data-source="c_ytd" data-field="kutipan_ytd" data-row="0" data-fmt="rm">—</b>. Margin akhir projek <b data-draw="v" class="dash-skeleton" data-source="c_projek" data-field="gp_akhir_pct" data-row="0" data-fmt="pct">—</b> berbanding anggaran <b data-draw="v" class="dash-skeleton" data-source="c_projek" data-field="gp_anggaran_pct" data-row="0" data-fmt="pct">—</b>, jadi kira-kira <b data-draw="v" class="dash-skeleton" data-source="c_projek" data-field="bocor_rm" data-row="0" data-fmt="rm">—</b> untung hilang semasa projek berjalan.</p>
     <nav class="bie-nav" aria-label="Bahagian">
       <a href="#ringkasan">Ringkasan</a><a href="#duit">Duit</a><a href="#jualan">Jualan &amp; Marketing</a><a href="#projek">Projek &amp; Site</a><a href="#team">Creative &amp; HR</a><a href="#data">Kualiti data</a>
     </nav>
   </header>
 
-  <section id="ringkasan">
-    <h2>Ringkasan</h2>
+  <section id="ringkasan" data-accent="0">
+    <h2><span class="ico" aria-hidden="true">📊</span>Ringkasan</h2>
     <div class="grid kpis">
-      <div class="card" id="kpi-jualan" data-embeddable>
-        <div class="kpi-l">Jualan signed 2026 (Jan hingga bulan terakhir)</div>
+      <div class="card" id="kpi-jualan" data-embeddable data-accent="0">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">📈</span>Jualan signed 2026 (Jan hingga bulan terakhir)</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ytd" data-field="jualan_ytd" data-row="0" data-fmt="rm">—</div>
         <div class="kpi-s"><span data-draw="v" data-source="c_ytd" data-field="capai_todate_pct" data-row="0" data-fmt="pct">—</span> target setakat bulan diisi · <span data-draw="v" data-source="c_ytd" data-field="growth_jualan_pct" data-row="0" data-fmt="spct" data-tone="up">—</span> berbanding 2025</div>
       </div>
-      <div class="card" id="kpi-kutipan" data-embeddable>
-        <div class="kpi-l">Kutipan daripada klien 2026</div>
+      <div class="card" id="kpi-kutipan" data-embeddable data-accent="1">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">💵</span>Kutipan daripada klien 2026</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ytd" data-field="kutipan_ytd" data-row="0" data-fmt="rm">—</div>
         <div class="kpi-s">Setakat <span data-draw="v" data-source="c_ytd" data-field="bulan_kutipan_akhir" data-row="0">—</span> · <span data-draw="v" data-source="c_ytd" data-field="growth_kutipan_pct" data-row="0" data-fmt="spct" data-tone="up">—</span> berbanding 2025</div>
       </div>
-      <div class="card" id="kpi-np" data-embeddable>
-        <div class="kpi-l">Untung bersih 2026 (P&amp;L Account)</div>
+      <div class="card" id="kpi-np" data-embeddable data-accent="2">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">🏆</span>Untung bersih 2026 (P&amp;L Account)</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="akaun_dash" data-where="item=Net profit (RM)" data-field="nilai" data-fmt="rm">—</div>
         <div class="kpi-s"><span data-draw="v" data-source="akaun_dash" data-where="item=Bilangan bulan direkod" data-field="nilai" data-fmt="int">—</span> bulan direkod · 2025 bulan sama <span data-draw="v" data-source="akaun_dash" data-where="item=Net profit 2025, bulan yang sama (RM)" data-field="nilai" data-fmt="rm">—</span></div>
       </div>
-      <div class="card" id="kpi-gp" data-embeddable>
-        <div class="kpi-l">Margin projek: GP akhir</div>
+      <div class="card" id="kpi-gp" data-embeddable data-accent="3">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">📉</span>Margin projek: GP akhir</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="c_projek" data-field="gp_akhir_pct" data-row="0" data-fmt="pct">—</div>
         <div class="kpi-s"><span data-draw="v" data-source="c_projek" data-field="beza_gp_pt" data-row="0" data-fmt="pt" data-tone="up">—</span> berbanding anggaran semasa sign</div>
       </div>
-      <div class="card" id="kpi-baki" data-embeddable>
-        <div class="kpi-l">Baki belum dikutip daripada klien</div>
+      <div class="card" id="kpi-baki" data-embeddable data-accent="4">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">🧾</span>Baki belum dikutip daripada klien</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="c_projek" data-field="baki_tr" data-row="0" data-fmt="rm">—</div>
         <div class="kpi-s">Baki perlu dibayar kepada subcon <span data-draw="v" data-source="c_projek" data-field="baki_sc" data-row="0" data-fmt="rm">—</span></div>
       </div>
-      <div class="card" id="kpi-tunai" data-embeddable>
-        <div class="kpi-l">Beza tunai pemegang dengan lejar</div>
+      <div class="card" id="kpi-tunai" data-embeddable data-accent="5">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">⚠️</span>Beza tunai pemegang dengan lejar</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="akaun_dash" data-where="item=Beza kiraan pemegang dengan lejar (RM)" data-field="nilai" data-fmt="rm">—</div>
         <div class="kpi-s">Patut sifar · tunai di tangan <span data-draw="v" data-source="akaun_dash" data-where="item=Tunai di tangan, CASH IN HAND 2026 (RM)" data-field="nilai" data-fmt="rm">—</span></div>
       </div>
@@ -139,8 +170,8 @@
     </div>
   </section>
 
-  <section id="duit">
-    <h2>Duit: jualan, kutipan dan untung</h2>
+  <section id="duit" data-accent="1">
+    <h2><span class="ico" aria-hidden="true">💰</span>Duit: jualan, kutipan dan untung</h2>
     <div class="card" id="carta-kumulatif" data-embeddable style="margin-bottom: var(--cds-gap-md)">
       <h3>Jualan dan kutipan terkumpul berbanding target RM16 juta</h3>
       <div class="legend"><span><i class="sw" data-sw="0"></i>Jualan terkumpul</span><span><i class="sw" data-sw="1"></i>Kutipan terkumpul</span><span><i class="sw sw-t"></i>Target terkumpul</span></div>
@@ -190,8 +221,8 @@
     </div>
   </section>
 
-  <section id="jualan">
-    <h2>Jualan &amp; Marketing</h2>
+  <section id="jualan" data-accent="0">
+    <h2><span class="ico" aria-hidden="true">📈</span>Jualan &amp; Marketing</h2>
     <div class="grid-2" style="margin-bottom: var(--cds-gap-md)">
       <div class="card" id="carta-sales" data-embeddable>
         <h3>Jualan 2026 setiap sales</h3>
@@ -236,13 +267,13 @@
     </div>
   </section>
 
-  <section id="projek">
-    <h2>Projek &amp; Site</h2>
+  <section id="projek" data-accent="3">
+    <h2><span class="ico" aria-hidden="true">🏗️</span>Projek &amp; Site</h2>
     <div class="grid kpis">
-      <div class="card"><div class="kpi-l">ON PROGRESS</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_projek" data-field="aktif" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_projek" data-field="belum_mula" data-row="0" data-fmt="int">—</span> belum mula · <span data-draw="v" data-source="c_projek" data-field="serah_kunci" data-row="0" data-fmt="int">—</span> dah serah kunci</div></div>
-      <div class="card"><div class="kpi-l">Projek GP akhir bawah 20%</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_projek" data-field="projek_gp_rendah" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_projek" data-field="projek_rugi" data-row="0" data-fmt="int">—</span> projek rugi (GP negatif)</div></div>
-      <div class="card"><div class="kpi-l">Site berisiko (merah)</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ss" data-field="merah" data-row="0" data-fmt="int">—</div><div class="kpi-s">Tiada laporan, laporan lebih 30 hari, atau GP akhir bawah 15%</div></div>
-      <div class="card"><div class="kpi-l">Laporan SS menunggu semakan</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ss" data-field="menunggu_semakan" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_ss" data-field="tidak_lulus" data-row="0" data-fmt="int">—</span> tidak lulus · <span data-draw="v" data-source="c_ss" data-field="tarikh_salah" data-row="0" data-fmt="int">—</span> tarikh laporan salah</div></div>
+      <div class="card" data-accent="0"><div class="kpi-l"><span class="ico" aria-hidden="true">🚧</span>ON PROGRESS</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_projek" data-field="aktif" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_projek" data-field="belum_mula" data-row="0" data-fmt="int">—</span> belum mula · <span data-draw="v" data-source="c_projek" data-field="serah_kunci" data-row="0" data-fmt="int">—</span> dah serah kunci</div></div>
+      <div class="card" data-accent="3"><div class="kpi-l"><span class="ico" aria-hidden="true">📉</span>Projek GP akhir bawah 20%</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_projek" data-field="projek_gp_rendah" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_projek" data-field="projek_rugi" data-row="0" data-fmt="int">—</span> projek rugi (GP negatif)</div></div>
+      <div class="card" data-accent="5"><div class="kpi-l"><span class="ico" aria-hidden="true">🚨</span>Site berisiko (merah)</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ss" data-field="merah" data-row="0" data-fmt="int">—</div><div class="kpi-s">Tiada laporan, laporan lebih 30 hari, atau GP akhir bawah 15%</div></div>
+      <div class="card" data-accent="4"><div class="kpi-l"><span class="ico" aria-hidden="true">📝</span>Laporan SS menunggu semakan</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ss" data-field="menunggu_semakan" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_ss" data-field="tidak_lulus" data-row="0" data-fmt="int">—</span> tidak lulus · <span data-draw="v" data-source="c_ss" data-field="tarikh_salah" data-row="0" data-fmt="int">—</span> tarikh laporan salah</div></div>
     </div>
     <div class="grid-2" style="margin-top: var(--cds-gap-md)">
       <div class="card" id="carta-status-projek" data-embeddable>
@@ -281,21 +312,21 @@
     </div>
   </section>
 
-  <section id="team">
-    <h2>Creative &amp; HR</h2>
-    <div class="grid">
-      <div class="card" id="kreatif" data-embeddable>
-        <div class="kpi-l">Content diisi · <span data-draw="v" data-source="kreatif" data-row="0" data-field="bulan">—</span></div>
+  <section id="team" data-accent="2">
+    <h2><span class="ico" aria-hidden="true">👥</span>Creative &amp; HR</h2>
+    <div class="grid kpis">
+      <div class="card" id="kreatif" data-embeddable data-accent="3">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">🎨</span>Content diisi · <span data-draw="v" data-source="kreatif" data-row="0" data-field="bulan">—</span></div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="kreatif" data-row="0" data-field="diisi_pct" data-fmt="pct0">—</div>
         <div class="kpi-s"><span data-draw="v" data-source="kreatif" data-row="0" data-field="diisi" data-fmt="int">—</span> daripada <span data-draw="v" data-source="kreatif" data-row="0" data-field="slot" data-fmt="int">—</span> slot · <span data-draw="v" data-source="kreatif" data-row="0" data-field="published" data-fmt="int">—</span> published · <span data-draw="v" data-source="kreatif" data-row="0" data-field="kosong" data-fmt="int">—</span> slot kosong</div>
       </div>
-      <div class="card" id="staf" data-embeddable>
-        <div class="kpi-l">Staf (<span data-draw="v" data-source="c_team" data-row="0" data-field="bulan">—</span>)</div>
+      <div class="card" id="staf" data-embeddable data-accent="2">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">👥</span>Staf (<span data-draw="v" data-source="c_team" data-row="0" data-field="bulan">—</span>)</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="c_team" data-row="0" data-field="staf_kini" data-fmt="int">—</div>
         <div class="kpi-s"><span data-draw="v" data-source="c_team" data-row="0" data-field="beza_staf" data-fmt="int">—</span> sejak Jan · 2026: <span data-draw="v" data-source="c_team" data-row="0" data-field="baru_ytd" data-fmt="int">—</span> masuk, <span data-draw="v" data-source="c_team" data-row="0" data-field="berhenti_ytd" data-fmt="int">—</span> berhenti, <span data-draw="v" data-source="c_team" data-row="0" data-field="ditamatkan_ytd" data-fmt="int">—</span> ditamatkan</div>
       </div>
-      <div class="card" id="roadtax" data-embeddable>
-        <div class="kpi-l">Roadtax tamat dalam 60 hari</div>
+      <div class="card" id="roadtax" data-embeddable data-accent="5">
+        <div class="kpi-l"><span class="ico" aria-hidden="true">🚗</span>Roadtax tamat dalam 60 hari</div>
         <div class="kpi-v dash-skeleton" data-draw="v" data-source="c_team" data-row="0" data-field="roadtax_60hari" data-fmt="int">—</div>
         <div class="kpi-s">daripada <span data-draw="v" data-source="c_team" data-row="0" data-field="kenderaan_aktif" data-fmt="int">—</span> kenderaan aktif</div>
       </div>
@@ -315,8 +346,8 @@
     </div>
   </section>
 
-  <section id="data">
-    <h2>Kualiti data</h2>
+  <section id="data" data-accent="5">
+    <h2><span class="ico" aria-hidden="true">🧹</span>Kualiti data</h2>
     <div class="grid-2">
       <div class="card" id="isu-data">
         <h3>Yang perlu dibetulkan</h3>
