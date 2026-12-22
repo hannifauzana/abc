@@ -214,3 +214,49 @@ dash.calc('c_status', {
     ];
   },
 });
+
+dash.calc('c_kumulatif', {
+  title: 'Jualan, kutipan dan target terkumpul 2026',
+  description: 'Jumlah terkumpul dari Januari hingga setiap bulan; bulan yang belum diisi dibiarkan kosong.',
+  inputs: ['sale_collection'],
+  fn: (bulan) => {
+    let j = 0, k = 0, t = 0;
+    return bulan.map((r) => {
+      t += r.target_2026 || 0;
+      if (r.jualan_2026 != null) j += r.jualan_2026;
+      if (r.kutipan_2026 != null) k += r.kutipan_2026;
+      return {bulan: r.bulan, jualan_kum: r.jualan_2026 != null ? j : null, kutipan_kum: r.kutipan_2026 != null ? k : null, target_kum: t};
+    });
+  },
+});
+
+dash.calc('c_status_projek', {
+  title: 'Bilangan projek ikut status',
+  description: 'Kiraan projek dalam ADMINISTRATION MASTER ikut lajur STATUS.',
+  inputs: ['projek'],
+  fn: (projek) => {
+    const order = ['BELUM MULA', 'ON PROGRESS', 'SERAH KUNCI', 'CANCELLED'];
+    const m = new Map();
+    projek.forEach((p) => { const s = p.status || 'TIADA STATUS'; m.set(s, (m.get(s) || 0) + 1); });
+    return [...m.entries()].map(([status, bil]) => ({status, bil}))
+      .sort((a, b) => ((order.indexOf(a.status) + 1) || 99) - ((order.indexOf(b.status) + 1) || 99));
+  },
+});
+
+dash.calc('c_hari', {
+  title: 'Projek ON PROGRESS ikut umur laporan SS',
+  description: 'Bilangan projek ON PROGRESS ikut berapa hari sejak laporan SS terakhir.',
+  inputs: ['c_aktif'],
+  fn: (aktif) => {
+    const b = [['0–7 hari', 0], ['8–14 hari', 0], ['15–30 hari', 0], ['Lebih 30 hari', 0], ['Tarikh salah', 0], ['Tiada laporan', 0]];
+    aktif.forEach((a) => {
+      let i;
+      if (/Tiada laporan SS/.test(a.isu)) i = 5;
+      else if (/Tarikh laporan salah/.test(a.isu)) i = 4;
+      else if (a.hari == null) i = 5;
+      else i = a.hari <= 7 ? 0 : a.hari <= 14 ? 1 : a.hari <= 30 ? 2 : 3;
+      b[i][1]++;
+    });
+    return b.map(([julat, bil]) => ({julat, bil, tahap: julat === '0–7 hari' || julat === '8–14 hari' ? 'ok' : julat === '15–30 hari' || julat === 'Tarikh salah' ? 'warn' : 'bad'}));
+  },
+});

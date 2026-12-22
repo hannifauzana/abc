@@ -36,6 +36,13 @@
   .bie .chart .target { stroke: var(--cds-chart-reference); stroke-width: 2; stroke-dasharray: 3 2; }
   .bie .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
   .bie .chart .hit { fill: transparent; }
+  .bie .chart .row .hit:hover { fill: var(--cds-chart-grid); fill-opacity: .35; }
+  .bie .chart .endlbl text, .bie .chart text.vlbl, .bie .chart text.ylbl { fill: var(--color-fg); }
+  .bie .chart .endlbl text { font-weight: var(--cds-font-weight-medium); }
+  .bie .chart .cross { stroke: var(--cds-chart-axis); stroke-width: 1; }
+  .bie .chart .db-link { stroke: var(--cds-chart-axis); stroke-width: 2; }
+  .bie .chart .ring { stroke: var(--color-panel); stroke-width: 2; }
+  .bie .chart.auto { min-height: 120px; }
   .bie .chart .hit:hover { fill: var(--cds-chart-grid); fill-opacity: .35; }
   .bie .chart-msg { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
   .bie .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
@@ -134,6 +141,12 @@
 
   <section id="duit">
     <h2>Duit: jualan, kutipan dan untung</h2>
+    <div class="card" id="carta-kumulatif" data-embeddable style="margin-bottom: var(--cds-gap-md)">
+      <h3>Jualan dan kutipan terkumpul berbanding target RM16 juta</h3>
+      <div class="legend"><span><i class="sw" data-sw="0"></i>Jualan terkumpul</span><span><i class="sw" data-sw="1"></i>Kutipan terkumpul</span><span><i class="sw sw-t"></i>Target terkumpul</span></div>
+      <div class="chart dash-skeleton" style="min-height: 280px" data-draw="c-kumulatif" data-source="c_kumulatif"></div>
+      <p class="muted">Jarak antara garis jualan dan garis target = kekurangan jualan setakat bulan itu.</p>
+    </div>
     <div class="card" id="carta-jualan" data-embeddable>
       <h3>Jualan dan kutipan setiap bulan 2026</h3>
       <div class="legend"><span><i class="sw" data-sw="0"></i>Jualan signed</span><span><i class="sw" data-sw="1"></i>Kutipan</span><span><i class="sw sw-t"></i>Target bulanan</span></div>
@@ -161,6 +174,12 @@
         </table></div>
       </div>
     </div>
+    <div class="card" id="carta-margin" data-embeddable style="margin-top: var(--cds-gap-md)">
+      <h3>Margin semasa sign berbanding margin akhir: 10 projek paling jatuh</h3>
+      <div class="legend"><span><i class="sw" data-sw="2"></i>GP anggaran</span><span><i class="sw" data-sw="0"></i>GP akhir</span></div>
+      <div class="chart auto dash-skeleton" data-draw="c-margin" data-source="c_bocor"></div>
+      <p class="muted">Semakin panjang garis, semakin banyak untung hilang selepas sign (V.O., wiring, cashback, kos lain).</p>
+    </div>
     <div class="card" id="bocor" data-embeddable style="margin-top: var(--cds-gap-md)">
       <h3>10 projek yang margin paling jatuh</h3>
       <p class="muted">GP akhir berbanding GP anggaran semasa sign, projek kontrak lebih RM50k. "Anggaran hilang" = beza mata × kontrak semasa.</p>
@@ -173,6 +192,17 @@
 
   <section id="jualan">
     <h2>Jualan &amp; Marketing</h2>
+    <div class="grid-2" style="margin-bottom: var(--cds-gap-md)">
+      <div class="card" id="carta-sales" data-embeddable>
+        <h3>Jualan 2026 setiap sales</h3>
+        <div class="chart auto dash-skeleton" data-draw="c-sales" data-source="jualan_sales"></div>
+      </div>
+      <div class="card" id="carta-tahun" data-embeddable>
+        <h3>Jualan setiap bulan: 2026 berbanding 2025</h3>
+        <div class="legend"><span><i class="sw" data-sw="2"></i>2025</span><span><i class="sw" data-sw="0"></i>2026</span></div>
+        <div class="chart dash-skeleton" style="min-height: 220px" data-draw="c-tahun" data-source="sale_collection"></div>
+      </div>
+    </div>
     <div class="grid-2">
       <div class="card" id="sales-ytd" data-embeddable>
         <h3>Jualan setiap sales 2026</h3>
@@ -213,6 +243,17 @@
       <div class="card"><div class="kpi-l">Projek GP akhir bawah 20%</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_projek" data-field="projek_gp_rendah" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_projek" data-field="projek_rugi" data-row="0" data-fmt="int">—</span> projek rugi (GP negatif)</div></div>
       <div class="card"><div class="kpi-l">Site berisiko (merah)</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ss" data-field="merah" data-row="0" data-fmt="int">—</div><div class="kpi-s">Tiada laporan, laporan lebih 30 hari, atau GP akhir bawah 15%</div></div>
       <div class="card"><div class="kpi-l">Laporan SS menunggu semakan</div><div class="kpi-v dash-skeleton" data-draw="v" data-source="c_ss" data-field="menunggu_semakan" data-row="0" data-fmt="int">—</div><div class="kpi-s"><span data-draw="v" data-source="c_ss" data-field="tidak_lulus" data-row="0" data-fmt="int">—</span> tidak lulus · <span data-draw="v" data-source="c_ss" data-field="tarikh_salah" data-row="0" data-fmt="int">—</span> tarikh laporan salah</div></div>
+    </div>
+    <div class="grid-2" style="margin-top: var(--cds-gap-md)">
+      <div class="card" id="carta-status-projek" data-embeddable>
+        <h3>Projek ikut status</h3>
+        <div class="chart auto dash-skeleton" data-draw="c-status-projek" data-source="c_status_projek"></div>
+      </div>
+      <div class="card" id="carta-hari" data-embeddable>
+        <h3>Berapa lama sejak laporan SS terakhir (projek ON PROGRESS)</h3>
+        <div class="chart auto dash-skeleton" data-draw="c-hari" data-source="c_hari"></div>
+        <p class="muted">Hijau 14 hari ke bawah · kuning 15–30 hari atau tarikh salah · merah lebih 30 hari atau tiada laporan.</p>
+      </div>
     </div>
     <div class="card" id="site-aktif" data-embeddable style="margin-top: var(--cds-gap-md)">
       <h3>Semua projek ON PROGRESS, yang paling berisiko di atas</h3>

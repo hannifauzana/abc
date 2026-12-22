@@ -198,6 +198,150 @@
       series: [{field: 'staf', label: 'Staf', color: dash.colors[0]}]});
   });
 
+  // Ukur lebar teks SVG.
+  const measure = (svg, texts, cls) => {
+    const g = svg.append('g').attr('class', cls || 'ytick');
+    let w = 0;
+    texts.forEach((t) => { const n = g.append('text').text(t).node(); w = Math.max(w, n.getComputedTextLength()); });
+    g.remove();
+    return w;
+  };
+
+  // Carta garis, satu paksi, crosshair + tooltip, label di hujung garis.
+  BIE.lines = (el, o) => {
+    const rows = o.rows;
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), H = o.height || 260;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const vals = rows.flatMap((r) => o.series.map((s) => r[s.field])).filter((v) => v != null);
+    const y = d3.scaleLinear().domain([0, d3.max(vals) || 1]).nice().range([H - 26, 14]);
+    const ticks = y.ticks(5);
+    const lastOf = (s) => { for (let i = rows.length - 1; i >= 0; i--) if (rows[i][s.field] != null) return rows[i]; return null; };
+    const ends = o.series.map((s) => ({s, r: lastOf(s)})).filter((e) => e.r);
+    const endText = (e) => e.s.label + ' ' + o.short(e.r[e.s.field]);
+    const m = {t: 14, b: 26, l: measure(svg, ticks.map(o.tick)) + 10, r: Math.min(W * 0.4, measure(svg, ends.map(endText), 'endlbl') + 12)};
+    const x = d3.scalePoint().domain(rows.map((r) => r[o.x])).range([m.l + 6, W - m.r]);
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', (d) => (d === 0 ? 'zero' : 'gl')).attr('x1', m.l).attr('x2', W - m.r + 4).attr('y1', (d) => y(d)).attr('y2', (d) => y(d));
+    svg.append('g').attr('class', 'ytick').selectAll('text').data(ticks).join('text').attr('x', 0).attr('y', (d) => y(d) + 4).text(o.tick);
+    const step = x.step() < 30 ? 2 : 1;
+    svg.append('g').attr('class', 'xtick').selectAll('text').data(rows.filter((r, i) => i % step === 0)).join('text')
+      .attr('x', (r) => x(r[o.x])).attr('y', H - 8).attr('text-anchor', 'middle').text((r) => r[o.x]);
+    o.series.forEach((s) => {
+      const line = d3.line().defined((r) => r[s.field] != null).x((r) => x(r[o.x])).y((r) => y(r[s.field]));
+      svg.append('path').datum(rows).attr('fill', 'none').attr('stroke-width', 2).attr('stroke-linejoin', 'round').style('stroke', s.color)
+        .attr('stroke-dasharray', s.dash || null).attr('d', line);
+      if (!s.dash) svg.append('g').selectAll('circle').data(rows.filter((r) => r[s.field] != null)).join('circle')
+        .attr('cx', (r) => x(r[o.x])).attr('cy', (r) => y(r[s.field])).attr('r', 3.5).style('fill', s.color).attr('class', 'ring');
+    });
+    // Label hujung, dijarakkan supaya tak bertindih.
+    const placed = ends.map((e) => ({e, y: y(e.r[e.s.field])})).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < placed.length; i++) if (placed[i].y - placed[i - 1].y < 14) placed[i].y = placed[i - 1].y + 14;
+    svg.append('g').attr('class', 'endlbl').selectAll('text').data(placed).join('text')
+      .attr('x', x(rows[rows.length - 1][o.x]) + 10).attr('y', (p) => p.y + 4).text((p) => endText(p.e));
+    const cross = svg.append('line').attr('class', 'cross').attr('y1', 14).attr('y2', H - 26).style('display', 'none');
+    const tip = BIE.tip(el);
+    svg.append('rect').attr('class', 'hit').attr('x', m.l).attr('y', 0).attr('width', W - m.l).attr('height', H)
+      .on('mousemove', (ev) => {
+        const [px] = d3.pointer(ev, svg.node());
+        let best = rows[0], bd = Infinity;
+        rows.forEach((r) => { const d = Math.abs(x(r[o.x]) - px); if (d < bd) { bd = d; best = r; } });
+        const cx = x(best[o.x]);
+        cross.style('display', null).attr('x1', cx).attr('x2', cx);
+        tip.show([[best[o.x], null]].concat(o.series.map((s) => [s.label, BIE.fmt(o.fmt, best[s.field])])), cx, 40);
+      })
+      .on('mouseleave', () => { cross.style('display', 'none'); tip.hide(); });
+  };
+
+  // Bar mendatar dengan nilai di hujung bar.
+  BIE.hbars = (el, o) => {
+    const rows = o.rows;
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), bh = 22, gap = 8;
+    const H = rows.length * (bh + gap) + 4;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const lw = Math.min(W * 0.38, measure(svg, rows.map((r) => r[o.label]), 'ylbl') + 10);
+    const vw = measure(svg, rows.map((r) => o.valText(r)), 'vlbl') + 8;
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r[o.value]) || 1]).range([0, W - lw - vw]);
+    const g = svg.selectAll('g.row').data(rows).join('g').attr('class', 'row').attr('transform', (r, i) => 'translate(0,' + i * (bh + gap) + ')');
+    g.append('text').attr('class', 'ylbl').attr('x', 0).attr('y', bh / 2 + 4).text((r) => r[o.label]);
+    g.append('rect').attr('x', lw).attr('y', 0).attr('height', bh).attr('rx', 3).attr('width', (r) => Math.max(2, x(r[o.value] || 0)))
+      .style('fill', (r) => (o.colorOf ? o.colorOf(r) : o.color));
+    g.append('text').attr('class', 'vlbl').attr('x', (r) => lw + Math.max(2, x(r[o.value] || 0)) + 6).attr('y', bh / 2 + 4).text((r) => o.valText(r));
+    const tip = BIE.tip(el);
+    g.append('rect').attr('class', 'hit').attr('x', 0).attr('y', -gap / 2).attr('width', W).attr('height', bh + gap)
+      .on('mousemove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.show(o.tipLines(r), px, py - 6); })
+      .on('mouseleave', () => tip.hide());
+  };
+
+  // Dumbbell: GP anggaran ke GP akhir setiap projek.
+  BIE.dumbbell = (el, o) => {
+    const rows = o.rows;
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), bh = 26;
+    const H = rows.length * bh + 28;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const lw = Math.min(W * 0.42, measure(svg, rows.map(o.label), 'ylbl') + 12);
+    const vals = rows.flatMap((r) => [r[o.a.field], r[o.b.field]]).filter((v) => v != null);
+    const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(40, d3.max(vals))]).nice().range([lw, W - 30]);
+    const ticks = x.ticks(5);
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', (d) => (d === 0 ? 'zero' : 'gl')).attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 22);
+    svg.append('g').attr('class', 'xtick').selectAll('text').data(ticks).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => d + '%');
+    const g = svg.selectAll('g.row').data(rows).join('g').attr('class', 'row').attr('transform', (r, i) => 'translate(0,' + (i * bh + bh / 2) + ')');
+    g.append('text').attr('class', 'ylbl').attr('x', 0).attr('y', 4).text(o.label);
+    g.append('line').attr('class', 'db-link').attr('x1', (r) => x(r[o.a.field])).attr('x2', (r) => x(r[o.b.field])).attr('y1', 0).attr('y2', 0);
+    g.append('circle').attr('class', 'ring').attr('r', 5).attr('cx', (r) => x(r[o.a.field])).style('fill', o.a.color);
+    g.append('circle').attr('class', 'ring').attr('r', 5).attr('cx', (r) => x(r[o.b.field])).style('fill', (r) => (r[o.b.field] < 0 ? 'var(--cds-chart-status-critical)' : o.b.color));
+    const tip = BIE.tip(el);
+    g.append('rect').attr('class', 'hit').attr('x', 0).attr('y', -bh / 2).attr('width', W).attr('height', bh)
+      .on('mousemove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.show(o.tipLines(r), px, py - 8); })
+      .on('mouseleave', () => tip.hide());
+  };
+
+  const shortRm = (v) => (Math.abs(v) >= 1e6 ? 'RM' + (v / 1e6).toFixed(1) + 'j' : 'RM' + (v / 1e3).toFixed(0) + 'k');
+
+  dash.draw('c-kumulatif', (el) => {
+    const rows = chartState(el, 'c_kumulatif'); if (!rows) return;
+    BIE.lines(el, {rows, x: 'bulan', fmt: 'rmfull', short: shortRm, tick: (v) => (v / 1e6).toFixed(0) + 'j', height: 280,
+      aria: 'Jualan, kutipan dan target terkumpul 2026 setiap bulan',
+      series: [{field: 'target_kum', label: 'Target', color: 'var(--cds-chart-reference)', dash: '5 4'}, {field: 'jualan_kum', label: 'Jualan', color: dash.colors[0]}, {field: 'kutipan_kum', label: 'Kutipan', color: dash.colors[1]}]});
+  });
+
+  dash.draw('c-tahun', (el) => {
+    const rows = chartState(el, 'sale_collection'); if (!rows) return;
+    BIE.bars(el, {rows, x: 'bulan', fmt: 'rmfull', tick: (v) => (v / 1e6).toFixed(1) + 'j', aria: 'Jualan signed setiap bulan, 2025 berbanding 2026', height: 220,
+      series: [{field: 'jualan_2025', label: '2025', color: dash.colors[2]}, {field: 'jualan_2026', label: '2026', color: dash.colors[0]}]});
+  });
+
+  dash.draw('c-sales', (el) => {
+    const all = chartState(el, 'jualan_sales'); if (!all) return;
+    const rows = all.filter((r) => r.sales !== 'TEAM').sort((a, b) => (b.jualan || 0) - (a.jualan || 0));
+    BIE.hbars(el, {rows, label: 'sales', value: 'jualan', color: dash.colors[0], aria: 'Jualan 2026 setiap sales',
+      valText: (r) => shortRm(r.jualan || 0) + ' · ' + (r.signed == null ? '—' : r.signed) + ' signed',
+      tipLines: (r) => [[r.sales, null], ['Jualan', BIE.fmt('rmfull', r.jualan)], ['Signed', BIE.fmt('int', r.signed)], ['Purata sebuah', BIE.fmt('rmfull', r.purata)], ['Capai KPI', BIE.fmt('pct0', r.capai_pct)]]});
+  });
+
+  dash.draw('c-status-projek', (el) => {
+    const rows = chartState(el, 'c_status_projek'); if (!rows) return;
+    BIE.hbars(el, {rows, label: 'status', value: 'bil', color: dash.colors[0], aria: 'Bilangan projek ikut status',
+      valText: (r) => String(r.bil), tipLines: (r) => [[r.status, null], ['Projek', String(r.bil)]]});
+  });
+
+  const TONE = {ok: 'var(--color-ok)', warn: 'var(--color-warn)', bad: 'var(--cds-chart-status-critical)'};
+  const TONE_LB = {ok: 'Baik', warn: 'Perhatian', bad: 'Kritikal'};
+  dash.draw('c-hari', (el) => {
+    const rows = chartState(el, 'c_hari'); if (!rows) return;
+    BIE.hbars(el, {rows, label: 'julat', value: 'bil', colorOf: (r) => TONE[r.tahap], aria: 'Projek ON PROGRESS ikut hari sejak laporan SS terakhir',
+      valText: (r) => r.bil + ' projek', tipLines: (r) => [[r.julat, null], ['Projek', String(r.bil)], ['Tahap', TONE_LB[r.tahap]]]});
+  });
+
+  dash.draw('c-margin', (el) => {
+    const rows = chartState(el, 'c_bocor'); if (!rows) return;
+    if (!rows.length) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'chart-msg'; p.textContent = 'Tiada projek dengan margin jatuh.'; el.appendChild(p); return; }
+    BIE.dumbbell(el, {rows, label: (r) => r.kod + ' ' + r.site, aria: 'GP anggaran berbanding GP akhir bagi 10 projek yang margin paling jatuh',
+      a: {field: 'gp_anggaran', color: dash.colors[2]}, b: {field: 'gp_akhir', color: dash.colors[0]},
+      tipLines: (r) => [[r.kod + ' ' + r.site, null], ['GP anggaran', BIE.fmt('pct', r.gp_anggaran)], ['GP akhir', BIE.fmt('pct', r.gp_akhir)], ['Beza', BIE.fmt('pt', r.beza_gp)], ['Anggaran hilang', BIE.fmt('rmfull', r.hilang_rm)]]});
+  });
+
   // Corong jualan: bar mendatar HTML.
   dash.draw('c-corong', (el) => {
     const rows = chartState(el, 'corong'); if (!rows) return;
